@@ -14,7 +14,7 @@ import org.apache.logging.log4j.Logger;
 /**
  * Fornece as diferentes tarefas utilizadas para testar o jogo Batalha Naval.
  *
- * <p>Cada tarefa introduz novas funcionalidades do jogo, começando pela
+ * Cada tarefa introduz novas funcionalidades do jogo, começando pela
  * criação de navios e frotas e terminando com o disparo de tiros contra
  * uma frota.</p>
  */
