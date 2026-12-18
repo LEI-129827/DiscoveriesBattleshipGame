@@ -1,7 +1,7 @@
 # Pipeline completa de CI/CD da Batalha Naval (Ficha 6, Tarefa F)
 #
 # Push para main: corre todas as etapas, por ordem.
-# Pull request para main: corre só as etapas de verificação (1 a 5), sem publicar nada.
+# Pull request para main: corre só as etapas 1 a 4 (o SonarQube grátis não analisa pull requests).
 #
 # Precisa de:
 #   Secrets:  DOCKERHUB_USERNAME, DOCKERHUB_TOKEN (já existem) e SONAR_TOKEN
@@ -66,8 +66,10 @@ jobs:
           test
           org.jacoco:jacoco-maven-plugin:0.8.13:report
 
-      # 5. Análise no SonarQube Cloud; falha se o Quality Gate falhar
+      # 5. Análise no SonarQube Cloud; falha se o Quality Gate falhar.
+      # O plano grátis só analisa o branch principal, por isso não corre em pull requests.
       - name: SonarQube Cloud analysis and Quality Gate
+        if: github.event_name != 'pull_request'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
@@ -104,7 +106,7 @@ jobs:
         if: github.event_name != 'pull_request'
         run: docker push --all-tags ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}
 
-  # 8. Atualizar a documentação no GitHub Pages (site do Maven + javadoc)
+  # 8. Atualizar a documentação no GitHub Pages (pasta docs: index.html, site do Maven e javadoc)
   pages:
     name: Update GitHub Pages
     needs: build-test-publish
@@ -129,13 +131,23 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Generate site and javadoc
+      # Regenera o site do Maven (o pom.xml escreve-o em docs/) e o javadoc (docs/apidocs),
+      # mantendo o index.html feito a partir do README (Tarefa E)
+      - name: Generate site and javadoc in docs/
         run: |
+          cp docs/index.html /tmp/index.html
           mvn -B site
+          cp /tmp/index.html docs/index.html
           mvn -B javadoc:javadoc
-          mkdir -p target/site/apidocs
-          if [ -d target/reports/apidocs ]; then cp -r target/reports/apidocs/. target/site/apidocs/; fi
-          ls target/site target/site/apidocs
+          for dir in target/reports/apidocs target/site/apidocs; do
+            if [ -d "$dir" ]; then
+              rm -rf docs/apidocs
+              cp -r "$dir" docs/apidocs
+              break
+            fi
+          done
+          test -f docs/apidocs/index.html
+          ls docs
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -143,7 +155,7 @@ jobs:
       - name: Upload site
         uses: actions/upload-pages-artifact@v4
         with:
-          path: target/site
+          path: docs
 
       - name: Deploy to GitHub Pages
         id: deployment
