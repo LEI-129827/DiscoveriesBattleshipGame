@@ -16,7 +16,7 @@ import org.apache.logging.log4j.Logger;
  *
  * Cada tarefa introduz novas funcionalidades do jogo, começando pela
  * criação de navios e frotas e terminando com o disparo de tiros contra
- * uma frota.</p>
+ * uma frota.
  */
 public class Tasks {
 
