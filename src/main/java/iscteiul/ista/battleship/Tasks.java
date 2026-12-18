@@ -24,7 +24,7 @@ public class Tasks {
      * Registo utilizado para apresentar informação durante a execução
      * das tarefas.
      */
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogManager.getLogger(Tasks.class);
 
     /**
      * Número de tiros efetuados numa rajada.
