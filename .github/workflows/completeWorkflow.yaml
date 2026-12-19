@@ -6,7 +6,7 @@
 # Precisa de:
 #   Secrets:  DOCKERHUB_USERNAME, DOCKERHUB_TOKEN (já existem) e SONAR_TOKEN
 #   Settings > Pages > Source: "GitHub Actions"
-#   SonarQube Cloud: organização lei-129838, projeto lei-129838_DiscoveriesBattleshipGame
+#   SonarQube Cloud: organização LEI-129838, projeto lei-129838_DiscoveriesBattleshipGame
 
 name: Complete CI/CD Pipeline
 
